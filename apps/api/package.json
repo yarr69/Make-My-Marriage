@@ -1,0 +1,23 @@
+{
+  "name": "@wedding/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": { "dev": "tsx watch src/server.ts", "build": "tsc -p tsconfig.json", "start": "node dist/server.js", "typecheck": "tsc -p tsconfig.json --noEmit", "worker": "tsx src/worker.ts" },
+  "dependencies": {
+    "@clerk/express": "^1.7.40",
+    "@wedding/shared": "*",
+    "cloudinary": "^2.7.0",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "dotenv": "^16.6.1",
+    "express": "^5.1.0",
+    "express-rate-limit": "^8.2.1",
+    "helmet": "^8.1.0",
+    "jose": "^6.1.2",
+    "mongoose": "^8.19.3",
+    "resend": "^6.4.2",
+    "zod": "^4.1.12"
+  },
+  "devDependencies": { "@types/cookie-parser": "^1.4.9", "@types/cors": "^2.8.19", "@types/express": "^5.0.3", "@types/node": "^24.10.0", "tsx": "^4.20.6" }
+}
