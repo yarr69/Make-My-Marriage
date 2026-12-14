@@ -1,4 +1,6 @@
-import mongoose, { Schema, model, models } from "mongoose";
+import mongoose, { Schema, model } from "mongoose";
+
+const { models } = mongoose;
 
 const options = { timestamps: true, strict: "throw" as const, versionKey: "version" };
 const localized = { en: { type: String, default: "" }, hi: { type: String, default: "" } };

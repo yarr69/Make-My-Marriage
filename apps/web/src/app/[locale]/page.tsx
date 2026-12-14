@@ -1,2 +1,6 @@
-import { CoupleDashboard } from "@/components/couple-dashboard";
-export default function Page() { return <CoupleDashboard />; }
+import { MarketingHome } from "@/components/marketing-home";
+
+export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  return <MarketingHome locale={locale} />;
+}

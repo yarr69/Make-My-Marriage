@@ -32,6 +32,10 @@ For deployment, use the same registrable domain for the web app and API (for exa
 - English and Hindi interface strings, with untranslated event content shown in its source language.
 - MongoDB models and shared Zod validation for the main records and requests.
 
+## Project history
+
+Major product and project changes are recorded in [docs/CHANGELOG.md](docs/CHANGELOG.md). Add an entry for changes that materially affect user-facing behavior, product scope, architecture, security, or operations; routine fixes do not need individual entries.
+
 ## Product/security notes
 
 - The couple’s second partner must accept a seven-day email invitation while signed in with the verified invited email.
