@@ -47,7 +47,7 @@ Invitations expire after seven days. Partners remain limited to two accounts; ad
 
 ## Guest photo uploads
 
-Any guest with an active private invitation to an event can open that invitation and use **Upload photos** for the event. Uploads are restricted to invited guests; there is no anonymous public upload endpoint. The browser accepts images under 10 MB, and the API verifies each uploaded asset before saving a submission. Submissions remain pending until a partner, admin, or manager approves or rejects them in **Photos**. Only approved photos appear in the guest gallery.
+Any guest with an active private invitation to an event can open that invitation and use **Upload photos** for the event. Partners, admins, and managers can also upload from the workspace **Photos** section and optionally associate an event. Uploads are restricted to invited guests and signed-in workspace members; there is no anonymous public upload endpoint. The browser accepts images under 10 MB, and the API verifies each uploaded asset before saving a submission. All submissions remain pending until a partner, admin, or manager approves or rejects them in **Photos**. Only approved photos appear in the guest gallery.
 
 Configure these API environment variables:
 
