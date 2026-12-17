@@ -10,14 +10,19 @@ type PhotoAuth = { cloudName: string; apiKey: string; timestamp: number; public_
 export function GuestInvitation() { return <Suspense fallback={<main className="guest-content"><div className="panel">Loading invitation…</div></main>}><GuestPage /></Suspense>; }
 function GuestPage() {
   const search = useSearchParams(); const t = useTranslations("app"); const locale = useLocale();
-  const invitationToken = search.get("token") ?? (typeof window !== "undefined" ? new URLSearchParams(window.location.hash.slice(1)).get("token") : null);
+  const [invitationToken, setInvitationToken] = useState<string|null>(null); const [tokenReady, setTokenReady] = useState(false);
   const [events, setEvents] = useState<EventItem[]>([]); const [authorized, setAuthorized] = useState(false); const [error, setError] = useState(""); const [message, setMessage] = useState(""); const [uploading, setUploading] = useState(false); const [photos, setPhotos] = useState<EventItem[]>([]); const [galleryPage,setGalleryPage]=useState(1); const [galleryTotal,setGalleryTotal]=useState(0);
   const load = useCallback(async () => { try { const data = await api<{data:EventItem[] }>("/guest/events"); setEvents(data.data); setAuthorized(true); } catch { setAuthorized(false); } }, []);
   useEffect(() => {
+    setInvitationToken(search.get("token") ?? new URLSearchParams(window.location.hash.slice(1)).get("token"));
+    setTokenReady(true);
+  }, [search]);
+  useEffect(() => {
+    if (!tokenReady) return;
     const token = invitationToken;
     if (token) { api("/guest-access/redeem", { method:"POST", body:body({token}) }).then(async () => { window.history.replaceState({}, "", window.location.pathname); await load(); }).catch(() => setError(t("notAuthorized"))); }
     else void load();
-  }, [invitationToken, load, t]);
+  }, [invitationToken, load, t, tokenReady]);
   useEffect(() => { if (authorized) void api("/guest/preferences",{method:"PATCH",body:body({preferredLocale:locale})}).catch(()=>{}); },[authorized,locale]);
   async function saveRsvp(eventId: string, status: "attending"|"not_attending"|"unanswered", plusOne?: boolean) {
     setError(""); try { await api(`/guest/events/${eventId}/rsvp`, { method:"PUT", body:body(status === "attending" ? {status,plusOne:Boolean(plusOne)} : {status}) }); setMessage(t("rsvpSaved")); await load(); }

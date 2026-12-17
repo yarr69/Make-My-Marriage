@@ -10,7 +10,7 @@
 
 ## 1. Purpose
 
-This document defines the first-pass HTTP API for the wedding management application. The API is the security and business-rule boundary between the Next.js web app, MongoDB, Resend, and Cloudinary.
+This document defines the first-pass HTTP API for the wedding management application. The API is the security and business-rule boundary between the Next.js web app, MongoDB, Gmail SMTP, and Cloudinary.
 
 Couple routes manage one wedding workspace. Guest routes are scoped to the invitation used to access them. The browser never connects directly to MongoDB and never receives provider secrets.
 
@@ -259,14 +259,13 @@ The wedding currency is returned with amounts. No payment action or payment cred
 
 Upload authorization response should contain only short-lived upload parameters and the allowed target folder/preset. It must never expose the Cloudinary API secret.
 
-### 5.9 Email and provider webhooks
+### 5.9 Provider webhooks
 
 | Method | Path | Access | Purpose |
 |---|---|---|---|
-| `POST` | `/webhooks/resend` | Provider signature | Receive delivery/bounce events, if enabled |
 | `POST` | `/webhooks/cloudinary` | Provider signature | Only if the selected upload flow requires callbacks |
 
-Webhook handlers verify provider signatures, reject replayed or invalid events, and process events idempotently.
+The current Gmail SMTP email flow does not use provider webhooks. If a future provider integration adds callbacks, handlers must verify provider signatures, reject replayed or invalid events, and process events idempotently.
 
 ## 6. Filtering, sorting, and pagination
 
@@ -349,7 +348,7 @@ Return `429 TOO_MANY_REQUESTS` with a retry hint where appropriate. Avoid reveal
 - Node.js and TypeScript are the selected application ecosystem.
 - Express is the proposed API framework.
 - MongoDB is the selected database technology; Mongoose is proposed.
-- Cloudinary is selected for photo management; Resend is proposed for email.
+- Cloudinary is selected for photo management; Gmail SMTP via Nodemailer is used for email.
 - Couple and guest APIs are separated by scope.
 - Guest access is limited to invited events; RSVP is self-service with optional plus-one.
 - Budget endpoints track amounts only and do not process payments.

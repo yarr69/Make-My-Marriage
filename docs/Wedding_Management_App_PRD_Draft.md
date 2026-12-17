@@ -171,12 +171,12 @@ The product will use JavaScript and TypeScript across the application, with Node
 - **Database:** MongoDB Atlas with Mongoose for schemas, data models, and database access.
 - **Validation:** Zod for validating API inputs and form data, with shared schemas where practical.
 - **Photo management:** Cloudinary Node.js SDK. Uploads should use server-authorized signed upload parameters; pending photos must not be publicly visible until approved.
-- **Email:** Resend’s Node.js SDK for invitations, RSVP reminders, and event updates.
+- **Email:** Nodemailer with Gmail SMTP for invitations, RSVP reminders, and event updates.
 - **Language support:** `next-intl` for English and Hindi in the Next.js app; email templates will have English and Hindi versions.
 - **Hosting:** Vercel is proposed for the Next.js app. The Node.js API can run as a Node service on a hosting provider that supports long-running Express applications. The provider and deployment arrangement are open choices.
 - **Authentication:** Couple accounts will use secure server-managed sessions or an equivalent token approach. The specific authentication library and guest-link verification method remain open decisions.
 
-The expected flow is: browser pages call the Node.js API; the API checks the user's session or guest invitation token; the API reads and writes MongoDB; it sends emails through Resend and authorizes Cloudinary uploads. Secrets for MongoDB, Resend, and Cloudinary stay on the server.
+The expected flow is: browser pages call the Node.js API; the API checks the user's session or guest invitation token; the API reads and writes MongoDB; it sends emails through Gmail SMTP and authorizes Cloudinary uploads. Secrets for MongoDB, Gmail, and Cloudinary stay on the server.
 
 This is the proposed stack direction. Node.js-centered development is selected; specific framework and provider choices can still be adjusted during discussion.
 ## 8. Privacy and access requirements

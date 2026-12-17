@@ -23,7 +23,7 @@
 | API backend | Node.js, Express, TypeScript | Authentication checks, authorization, business rules, persistence, email and Cloudinary coordination |
 | Data store | MongoDB Atlas, Mongoose | Wedding, partner, event, guest, RSVP, budget, task, vendor, photo, and audit data |
 | Input validation | Zod | Validate request payloads and shared form/API schemas |
-| Email | Resend Node.js SDK | Invitations, RSVP reminders, and event update messages |
+| Email | Nodemailer with Gmail SMTP | Invitations, RSVP reminders, and event update messages |
 | Photos | Cloudinary Node.js SDK | Authorized photo upload, moderation workflow, and approved photo delivery |
 | Localization | next-intl | English and Hindi interface strings and locale-aware routes |
 | Web hosting | Vercel proposed | Next.js frontend deployment |
@@ -41,7 +41,7 @@ flowchart LR
   Web -->|HTTPS JSON API| API[Node.js + Express API]
   API --> Auth[Session / invitation access checks]
   API --> DB[(MongoDB Atlas\nMongoose)]
-  API --> Mail[Resend]
+  API --> Mail[Gmail SMTP]
   API --> Media[Cloudinary]
   Scheduler[Scheduled job runner] --> API
   API --> YouTube[YouTube link\nshown after event access check]
@@ -65,7 +65,7 @@ flowchart LR
 - Verifies couple sessions and guest invitation tokens.
 - Checks event-level invitation membership for all guest actions.
 - Validates requests before updating data.
-- Communicates with MongoDB, Resend, and Cloudinary.
+- Communicates with MongoDB, Gmail SMTP, and Cloudinary.
 - Returns only fields needed by the current user or guest.
 
 ### MongoDB
@@ -81,9 +81,9 @@ flowchart LR
 - New uploads enter a pending moderation state and are not shown in the guest gallery.
 - The API only creates delivery access for approved images and authorized guests.
 
-### Resend
+### Gmail SMTP
 
-- Sends invitation, reminder, and event-change emails.
+- Nodemailer sends invitations, reminders, and event-change emails using a Google App Password stored in server environment configuration.
 - Receives only the data needed to deliver each message.
 - Email send results are written to the application’s delivery log for retry and support visibility.
 
@@ -143,7 +143,7 @@ Keep high-level wedding records separate from potentially growing event attendan
 
 1. Couple creates an event, adds guests, and selects invitees.
 2. API creates invitation records and random access tokens; it stores token hashes.
-3. API queues or sends an email through Resend, or returns a shareable link for the couple to copy.
+3. API queues or sends an email through Gmail SMTP, or returns a shareable link for the couple to copy.
 4. Guest opens link. API validates the token and establishes limited guest access.
 5. Guest event page loads only events listed in that invitation scope.
 6. Guest submits their own attendance and plus-one response.
@@ -155,7 +155,7 @@ Keep high-level wedding records separate from potentially growing event attendan
 1. A scheduled process finds invitations with no response and a valid email address.
 2. It checks the event RSVP deadline and reminder policy.
 3. It checks the email log to prevent duplicates or exceeding the reminder limit.
-4. It sends localized reminder email through Resend.
+4. It sends localized reminder email through Gmail SMTP.
 5. It stores the provider result and attempt metadata.
 
 The reminder schedule, deadlines, and whether a couple can manually trigger reminders remain undecided.
@@ -220,7 +220,6 @@ Use versioned JSON routes under `/api/v1`. These names are illustrative and can 
 
 ### Operational routes
 
-- `POST /webhooks/resend` for delivery events, if webhook tracking is enabled
 - `POST /webhooks/cloudinary` only if the chosen upload workflow requires provider callbacks
 - Scheduled job entry point for RSVP reminder processing, protected from public callers
 
@@ -247,7 +246,7 @@ flowchart TB
   Edge -->|HTTPS API requests| API[Node.js Express service]
   API --> DB[(MongoDB Atlas)]
   API --> Cloudinary[Cloudinary]
-  API --> Resend[Resend]
+  API --> Gmail[Gmail SMTP]
   Cron[Scheduled trigger] -->|Protected job request| API
 ```
 
@@ -287,5 +286,5 @@ flowchart TB
 - Express is the current proposed API framework.
 - MongoDB is selected; MongoDB Atlas is proposed as the managed service.
 - Cloudinary is selected for photo handling.
-- Resend is proposed for email; Vercel is proposed for the frontend.
+- Gmail SMTP through Nodemailer is used for email; Vercel is proposed for the frontend.
 - One wedding workspace, event-specific guests, RSVP, budget tracking without payment processing, private guest access, event livestream links, and approved photo sharing.

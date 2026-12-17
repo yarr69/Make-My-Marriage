@@ -2,10 +2,10 @@ import { createHash, randomBytes } from "node:crypto";
 import { SignJWT, jwtVerify } from "jose";
 import type { NextFunction, Request, Response } from "express";
 import { getAuth } from "@clerk/express";
-import { config } from "./config.js";
-import { GuestAccessToken, User, WeddingMember } from "./models.js";
+import { config, isAllowedWebOrigin } from "./config.js";
+import { GuestAccessToken, User, Wedding, WeddingMember, WorkspaceStaff } from "./models.js";
 
-export type CoupleScope = { userId: string; weddingId: string };
+export type CoupleScope = { userId: string; weddingId: string; role: "partner" | "admin" | "manager" };
 export type GuestScope = { guestId: string; weddingId: string; accessTokenId: string };
 declare global {
   namespace Express {
@@ -24,8 +24,12 @@ export async function requireCouple(req: Request, res: Response, next: NextFunct
     const user = await User.findOne({ authSubject: auth.userId }).lean();
     if (!user) return res.status(403).json({ error: { code: "WEDDING_MEMBERSHIP_REQUIRED", message: "No wedding workspace is linked to this account." } });
     const member = await WeddingMember.findOne({ userId: user._id, status: "active" }).lean();
-    if (!member) return res.status(403).json({ error: { code: "WEDDING_MEMBERSHIP_REQUIRED", message: "No wedding workspace is linked to this account." } });
-    res.locals.couple = { userId: String(user._id), weddingId: String(member.weddingId) };
+    const staff = member ? null : await WorkspaceStaff.findOne({ userId: user._id, status: "active" }).lean();
+    const membership = member ?? staff;
+    if (!membership) return res.status(403).json({ error: { code: "WEDDING_MEMBERSHIP_REQUIRED", message: "No wedding workspace is linked to this account." } });
+    const wedding = await Wedding.exists({ _id: membership.weddingId, status: "active" });
+    if (!wedding) return res.status(403).json({ error: { code: "WORKSPACE_UNAVAILABLE", message: "This wedding workspace is no longer available." } });
+    res.locals.couple = { userId: String(user._id), weddingId: String(membership.weddingId), role: member ? "partner" : staff?.role ?? "manager" };
     next();
   } catch (error) { next(error); }
 }
@@ -37,7 +41,7 @@ export async function createGuestSession(guestId: string, weddingId: string, acc
 
 export async function requireGuest(req: Request, res: Response, next: NextFunction) {
   try {
-    if (!["GET", "HEAD", "OPTIONS"].includes(req.method) && req.header("origin") !== config.WEB_ORIGIN) return res.status(403).json({ error: { code: "ORIGIN_NOT_ALLOWED", message: "Request origin is not allowed." } });
+    if (!["GET", "HEAD", "OPTIONS"].includes(req.method) && !isAllowedWebOrigin(req.header("origin"))) return res.status(403).json({ error: { code: "ORIGIN_NOT_ALLOWED", message: "Request origin is not allowed." } });
     const token = req.cookies?.[config.GUEST_SESSION_COOKIE] as string | undefined;
     if (!token) return res.status(401).json({ error: { code: "GUEST_SESSION_REQUIRED", message: "Open your invitation link to continue." } });
     const { payload } = await jwtVerify(token, guestSecret);

@@ -343,7 +343,7 @@ Delivery and reminder activity. Avoid putting full email contents or invitation 
   invitationId: ObjectId,         // optional
   kind: "invitation",             // invitation | reminder | event_update
   dedupeKey: "...",
-  provider: "resend",
+  provider: "gmail_smtp",
   providerMessageId: "...",
   status: "sent",                 // queued | sent | delivered | bounced | failed
   attemptCount: 1,

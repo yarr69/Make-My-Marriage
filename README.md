@@ -16,9 +16,9 @@ The web app runs at `http://localhost:3000`; the API runs at `http://localhost:4
 
 ## Required provider setup
 
-- **Managed couple sign-in:** Configure a Clerk development application. Set `CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY` for the API, and `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` plus `CLERK_SECRET_KEY` for the web app. Configure the Clerk application’s allowed origins and redirect URLs for the web origin.
+- **Managed couple sign-in:** Configure a Clerk development application. Set `CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY` for the API, and `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` plus `CLERK_SECRET_KEY` for the web app. Configure the Clerk application’s allowed origin and redirect URLs for the web origin. The localized sign-in and sign-up pages are `/{locale}/sign-in` and `/{locale}/sign-up`; successful account access continues to `/{locale}/dashboard`. With both web Clerk keys configured, the dashboard redirects signed-out visitors to sign-in. The API independently checks the Clerk session and active wedding membership before returning planning data.
 - **MongoDB:** Set `MONGODB_URI` to local MongoDB or a development Atlas connection. Production and preview environments should use separate databases/projects.
-- **Email:** Set `RESEND_API_KEY` and `RESEND_FROM_EMAIL` to enable invitations, partner invites, event updates, and reminders. Configure a verified sender in Resend before using a real address.
+- **Email:** Set `GMAIL_USER`, `GMAIL_APP_PASSWORD`, and optionally `EMAIL_FROM_NAME` to enable invitations, partner invites, event updates, and reminders through Gmail SMTP. Use a Google App Password with 2-Step Verification enabled; never use or commit your regular account password. See the [product guide](docs/PRODUCT_GUIDE.md) for setup and troubleshooting.
 - **Photos:** Set Cloudinary credentials and `CLOUDINARY_UPLOAD_PRESET`. Configure that signed-upload preset to use authenticated delivery, accept only supported image formats, and enforce a 10 MB maximum. The API verifies the asset after upload as a second check. Confirm the Cloudinary plan’s access-control and deletion behavior before production use.
 - **Guest sessions and email links:** Set `GUEST_SESSION_SECRET` and `EMAIL_PAYLOAD_ENCRYPTION_KEY` to separate unique random values of at least 32 characters in every non-development environment. Redeemed sessions last seven days and are invalidated if their invitation token is revoked. Private guest and partner links are encrypted while queued in MongoDB’s email outbox.
 - **Scheduled work:** Run `npm run worker -w @wedding/api` from a scheduler every few minutes. It checks reminder windows and drains the durable email outbox. `RSVP_REMINDER_DAYS` defaults to `7,2` and can be changed. A `CRON_SECRET` protects the optional HTTP outbox endpoint.
@@ -27,10 +27,12 @@ For deployment, use the same registrable domain for the web app and API (for exa
 
 ## Implemented surfaces
 
-- Couple workspace setup, partner invitation, dashboard, events, per-event invitations, guest directory, budget items, tasks, vendors, and pending-photo moderation.
+- Couple workspace setup, one or two partner accounts, Admin and Manager team roles, dashboard, events, per-event email invitations, guest directory, budget items, tasks, vendors, wedding-day run sheet, and pending-photo moderation.
 - Guest invitation redemption, event-specific event details, RSVP and plus-one responses, photo upload submission, and approved-photo gallery.
 - English and Hindi interface strings, with untranslated event content shown in its source language.
 - MongoDB models and shared Zod validation for the main records and requests.
+
+See the [product guide](docs/PRODUCT_GUIDE.md) for the guest invitation and email workflow, team roles, photo upload steps, and provider configuration.
 
 ## Project history
 

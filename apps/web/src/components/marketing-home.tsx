@@ -5,7 +5,8 @@ import { LanguageSwitch } from "./language-switch";
 
 export async function MarketingHome({ locale }: { locale: string }) {
   const t = await getTranslations("marketing");
-  const workspaceHref = `/${locale}/dashboard`;
+  const signInHref = `/${locale}/sign-in`;
+  const signUpHref = `/${locale}/sign-up`;
 
   return (
     <div className="marketing-page">
@@ -20,8 +21,8 @@ export async function MarketingHome({ locale }: { locale: string }) {
         </nav>
         <div className="marketing-header-actions">
           <LanguageSwitch />
-          <Link className="marketing-sign-in" href={workspaceHref}>{t("signIn")}</Link>
-          <Link className="marketing-button marketing-button-small" href={workspaceHref}>
+          <Link className="marketing-sign-in" href={signInHref}>{t("signIn")}</Link>
+          <Link className="marketing-button marketing-button-small" href={signUpHref}>
             {t("startPlanning")} <ArrowUpRight size={16} aria-hidden="true" />
           </Link>
         </div>
@@ -34,7 +35,7 @@ export async function MarketingHome({ locale }: { locale: string }) {
             <h1>{t("heroTitle")}</h1>
             <p className="marketing-hero-description">{t("heroDescription")}</p>
             <div className="marketing-hero-actions">
-              <Link className="marketing-button" href={workspaceHref}>{t("startPlanning")} <ArrowRight size={17} aria-hidden="true" /></Link>
+              <Link className="marketing-button" href={signUpHref}>{t("startPlanning")} <ArrowRight size={17} aria-hidden="true" /></Link>
               <a className="marketing-button-secondary" href="#features">{t("exploreFeatures")}</a>
             </div>
             <div className="marketing-reassurance"><span className="marketing-check"><Check size={13} aria-hidden="true" /></span>{t("reassurance")}</div>
@@ -115,14 +116,14 @@ export async function MarketingHome({ locale }: { locale: string }) {
           <p className="marketing-eyebrow">{t("ctaEyebrow")}</p>
           <h2>{t("ctaTitle")}</h2>
           <p>{t("ctaDescription")}</p>
-          <Link className="marketing-button marketing-button-light" href={workspaceHref}>{t("startPlanning")} <ArrowRight size={17} aria-hidden="true" /></Link>
+          <Link className="marketing-button marketing-button-light" href={signUpHref}>{t("startPlanning")} <ArrowRight size={17} aria-hidden="true" /></Link>
         </section>
       </main>
 
       <footer className="marketing-footer">
         <Link href={`/${locale}`} className="marketing-brand"><span className="marketing-brand-mark"><Heart size={16} fill="currentColor" aria-hidden="true" /></span>{t("brand")}</Link>
         <span>{t("footerText")}</span>
-        <Link href={workspaceHref}>{t("signIn")}</Link>
+        <Link href={signInHref}>{t("signIn")}</Link>
       </footer>
     </div>
   );
