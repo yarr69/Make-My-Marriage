@@ -5,6 +5,7 @@ This log records major product and architecture changes. It is a concise project
 ## 17 December 2026 — Documentation and verification
 
 - Updated setup and troubleshooting docs for Gmail SMTP, Google App Passwords, and partner invite email mismatches; removed stale Resend provider setup references.
+- Configured the local Cloudinary account with a signed guest-photo upload preset; invited guests can submit photos for partner, admin, or manager review.
 - Verified shared/API/web type checks and production builds, exercised API health/auth guards and shared validation edge cases, and confirmed SMTP authentication without sending a message.
 - Full browser workflows for signed-in users and real invitation delivery still require a dedicated test workspace and recipient; the repository has no automated end-to-end suite.
 

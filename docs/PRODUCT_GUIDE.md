@@ -47,9 +47,18 @@ Invitations expire after seven days. Partners remain limited to two accounts; ad
 
 ## Guest photo uploads
 
-Guests open their private invitation link, choose an event, and use **Upload photos**. Uploads must be images under 10 MB. Each submission stays private and pending until a partner or manager reviews it in **Photos**. Approved photos appear in the guest gallery.
+Any guest with an active private invitation to an event can open that invitation and use **Upload photos** for the event. Uploads are restricted to invited guests; there is no anonymous public upload endpoint. The browser accepts images under 10 MB, and the API verifies each uploaded asset before saving a submission. Submissions remain pending until a partner, admin, or manager approves or rejects them in **Photos**. Only approved photos appear in the guest gallery.
 
-To enable uploads, configure `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, and `CLOUDINARY_UPLOAD_PRESET`. The preset must support signed authenticated uploads, supported image formats, and a 10 MB limit. The API verifies the uploaded asset before accepting it. Without these credentials, the guest page reports that photo storage is unavailable.
+Configure these API environment variables:
+
+```env
+CLOUDINARY_CLOUD_NAME=your-cloud-name
+CLOUDINARY_API_KEY=your-api-key
+CLOUDINARY_API_SECRET=your-api-secret
+CLOUDINARY_UPLOAD_PRESET=your-signed-preset
+```
+
+For the configured Make My Marriage Cloudinary account, the signed preset is `make_my_marriage_guest_photos_signed_v1`. Create a signed preset for other Cloudinary accounts, restrict it to `jpg`, `jpeg`, `png`, `webp`, and `heic`, and keep the API secret on the server. Cloudinary presets do not enforce a per-preset file-size cap, so the app checks the 10 MB limit in the browser and validates uploaded asset size on the API. Without these credentials, the guest page reports that photo storage is unavailable.
 
 ## Other planning areas
 
