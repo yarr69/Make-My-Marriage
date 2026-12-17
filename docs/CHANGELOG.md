@@ -2,6 +2,13 @@
 
 This log records major product and architecture changes. It is a concise project history, not a list of every code edit. Add an entry when a change materially affects user-facing behavior, product scope, architecture, security, or operations. Include the date, what changed, and any important impact or follow-up. Keep the newest entry first.
 
+## 17 December 2026 — Vercel API startup and diagnostics
+
+- Made the Express app an explicit Vercel entrypoint and moved database connection into request handling so a missing or unreachable database no longer crashes the entire API function at module startup.
+- Added clear API responses for missing production configuration and unavailable MongoDB. The health route now passes through the same readiness checks as data routes.
+- Made production browser API calls use the same-origin `/api/v1` path even if a stale `NEXT_PUBLIC_API_URL` is present; local development keeps its configurable API URL.
+- Documented the Vercel environment variables and post-configuration redeploy steps.
+
 ## 17 December 2026 — Vercel multi-service deployment setup
 
 - Added root `vercel.json` for separate Express API and Next.js web services in one Vercel deployment.

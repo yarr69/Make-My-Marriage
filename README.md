@@ -23,7 +23,19 @@ The web app runs at `http://localhost:3000`; the API runs at `http://localhost:4
 - **Guest sessions and email links:** Set `GUEST_SESSION_SECRET` and `EMAIL_PAYLOAD_ENCRYPTION_KEY` to separate unique random values of at least 32 characters in every non-development environment. Redeemed sessions last seven days and are invalidated if their invitation token is revoked. Private guest and partner links are encrypted while queued in MongoDB’s email outbox.
 - **Scheduled work:** Run `npm run worker -w @wedding/api` from a scheduler every few minutes. It checks reminder windows and drains the durable email outbox. `RSVP_REMINDER_DAYS` defaults to `7,2` and can be changed. A `CRON_SECRET` protects the optional HTTP outbox endpoint.
 
-For deployment, use the same registrable domain for the web app and API (for example, `app.example.com` and `api.example.com`) so guest session cookies work across the browser request. Set `WEB_ORIGIN` to the exact web origin and `NEXT_PUBLIC_API_URL` to the API base URL. The API host remains provider-neutral; Render, Railway, or Fly.io can run the Node.js API and scheduled worker.
+## Vercel deployment
+
+The root [`vercel.json`](vercel.json) deploys the Next.js web app and Express API as Vercel services on one domain. `/api/*` routes to the API; the browser calls `/api/v1` on that same domain. Leave `NEXT_PUBLIC_API_URL` unset in Vercel; production builds always use the same-origin route. The local `.env.example` value is for local development only.
+
+In Vercel Project Settings → Environment Variables, configure these values and make sure they are available to the API service:
+
+- `MONGODB_URI`: a production MongoDB Atlas connection string. Allow Vercel function connections in the Atlas network access rules.
+- `WEB_ORIGIN`: the exact public origin, for example `https://make-my-marriage-pearl.vercel.app` (no path).
+- `CLERK_SECRET_KEY`: the production Clerk secret key, available to both API and web services. Also set `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` for the web service and allow the Vercel origin in Clerk.
+- `GUEST_SESSION_SECRET` and `EMAIL_PAYLOAD_ENCRYPTION_KEY`: separate random secrets, each at least 32 characters.
+- `GMAIL_USER` and `GMAIL_APP_PASSWORD` to enable email delivery; Cloudinary credentials and upload preset to enable photo uploads.
+
+After changing environment variables, redeploy so the web build and API service use the updated values. The API health route `/api/v1/health` returns a configuration or database error if the backend is not ready, which helps distinguish deployment setup problems from an empty wedding workspace.
 
 ## Implemented surfaces
 

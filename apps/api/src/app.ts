@@ -7,8 +7,8 @@ import rateLimit from "express-rate-limit";
 import { z } from "zod";
 import { clerkMiddleware, getAuth } from "@clerk/express";
 import { budgetItemSchema, createEventSchema, guestSchema, rsvpSchema, taskSchema, vendorSchema } from "@wedding/shared";
-import { config, isAllowedWebOrigin } from "./config.js";
-import { AuditEvent, BudgetItem, EmailOutbox, Event, EventInvitation, Guest, GuestAccessToken, PartnerInvitation, PhotoSubmission, RunSheetEntry, Task, User, Vendor, Wedding, WeddingMember, WorkspaceInvitation, WorkspaceStaff } from "./models.js";
+import { config, isAllowedWebOrigin, missingProductionConfiguration } from "./config.js";
+import { AuditEvent, BudgetItem, connectDatabase, EmailOutbox, Event, EventInvitation, Guest, GuestAccessToken, PartnerInvitation, PhotoSubmission, RunSheetEntry, Task, User, Vendor, Wedding, WeddingMember, WorkspaceInvitation, WorkspaceStaff } from "./models.js";
 import { createGuestSession, hashToken, newInvitationToken, requireCouple, requireGuest, setGuestCookie } from "./auth.js";
 import { approvedPhotoUrl, destroyAsset, uploadAuthorization, verifyAsset } from "./services/cloudinary.js";
 import { processEmailBatch, queueEmail } from "./services/email.js";
@@ -23,6 +23,19 @@ app.use(cookieParser());
 if (config.CLERK_SECRET_KEY) app.use(clerkMiddleware());
 
 const router = express.Router();
+router.use(async (_req, res, next) => {
+  const missingConfiguration = missingProductionConfiguration();
+  if (missingConfiguration.length) {
+    return res.status(503).json({ error: { code: "SERVICE_NOT_CONFIGURED", message: `API service is missing required production settings: ${missingConfiguration.join(", ")}.` } });
+  }
+  try {
+    await connectDatabase(config.MONGODB_URI);
+    return next();
+  } catch (error) {
+    console.error("API database connection failed:", error instanceof Error ? error.message : "Unknown database error");
+    return res.status(503).json({ error: { code: "DATABASE_UNAVAILABLE", message: "The API could not connect to its database. Check MONGODB_URI and the database network access settings." } });
+  }
+});
 const tokenRateLimit = rateLimit({ windowMs: 15 * 60 * 1000, limit: 30, standardHeaders: true, legacyHeaders: false });
 const guestWriteRateLimit = rateLimit({ windowMs: 15 * 60 * 1000, limit: 60, standardHeaders: true, legacyHeaders: false });
 const runSheetInput = z.object({
@@ -389,3 +402,5 @@ router.post("/jobs/process-email-outbox", async (req, res) => { if (!config.CRON
 
 app.use("/api/v1", router);
 app.use((err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => { console.error(err instanceof Error ? err.message : "Unhandled error"); res.status(500).json({ error: { code: "INTERNAL_ERROR", message: "An unexpected error occurred." } }); });
+
+export default app;

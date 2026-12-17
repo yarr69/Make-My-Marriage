@@ -56,6 +56,15 @@ export const EmailOutbox: any = models.EmailOutbox ?? model("EmailOutbox", outbo
 export const EmailEvent: any = models.EmailEvent ?? model("EmailEvent", emailEventSchema);
 export const AuditEvent: any = models.AuditEvent ?? model("AuditEvent", auditSchema);
 
+let connectionPromise: Promise<typeof mongoose> | undefined;
+
 export async function connectDatabase(uri: string) {
-  await mongoose.connect(uri, { maxPoolSize: 10, serverSelectionTimeoutMS: 8000 });
+  if (mongoose.connection.readyState === 1) return;
+  if (mongoose.connection.readyState !== 2 || !connectionPromise) {
+    connectionPromise = mongoose.connect(uri, { maxPoolSize: 10, serverSelectionTimeoutMS: 5000 }).catch((error: unknown) => {
+      connectionPromise = undefined;
+      throw error;
+    });
+  }
+  await connectionPromise;
 }

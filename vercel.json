@@ -4,6 +4,7 @@
     "api": {
       "root": "apps/api",
       "framework": "express",
+      "entrypoint": "src/app.ts",
       "buildCommand": "cd ../.. && npm run build -w @wedding/shared"
     },
     "web": {
