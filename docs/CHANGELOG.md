@@ -2,8 +2,17 @@
 
 This log records major product and architecture changes. It is a concise project history, not a list of every code edit. Add an entry when a change materially affects user-facing behavior, product scope, architecture, security, or operations. Include the date, what changed, and any important impact or follow-up. Keep the newest entry first.
 
+## 17 December 2026 — Product and implementation guide
+
+- Expanded the product guide with the current feature set, role access, architecture, source-code map, and data flows across the Next.js web app, Express API, shared schemas, MongoDB, Clerk, Gmail SMTP, and Cloudinary.
+- Clarified the difference between the Gmail sender display name and the underlying sender address, and documented local MongoDB connectivity, environment setup, production secrets, and the email worker.
+- Updated local setup instructions so copying `.env.example` will not overwrite an existing `.env` file.
+
 ## 17 December 2026 — Documentation and verification
 
+- Reworked invitation, partner, team, event update, and RSVP reminder emails with clear Make My Marriage branding, a host message, styled action button, and plain-text fallback in English and Hindi.
+- Refreshed the workspace overview, events, guests, budget, tasks, vendors, photo moderation, and guest invitation surfaces to follow the connected Stitch wedding design system, with responsive layouts and localized copy.
+- Added an All pictures filter to workspace Photos, covering retained pending, approved, and rejected uploads; rejecting now retains the private image for workspace review, while Remove deletes an approved image.
 - Updated setup and troubleshooting docs for Gmail SMTP, Google App Passwords, and partner invite email mismatches; removed stale Resend provider setup references.
 - Configured the local Cloudinary account with a signed guest-photo upload preset; invited guests can submit photos for partner, admin, or manager review.
 - Added signed photo uploads from the workspace Photos section for partners, admins, and managers; workspace uploads join the same private moderation queue as guest photos.
