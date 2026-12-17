@@ -2,6 +2,13 @@
 
 This log records major product and architecture changes. It is a concise project history, not a list of every code edit. Add an entry when a change materially affects user-facing behavior, product scope, architecture, security, or operations. Include the date, what changed, and any important impact or follow-up. Keep the newest entry first.
 
+## 17 December 2026 — Vercel multi-service deployment setup
+
+- Added root `vercel.json` for separate Express API and Next.js web services in one Vercel deployment.
+- Routed `/api/...` requests to the API and all other paths to the web app. The browser uses the same-origin `/api/v1` path in production; local development keeps its API port, and `NEXT_PUBLIC_API_URL` can override either default.
+- The API service builds the shared workspace package it imports. No internal service bindings are needed because the browser reaches the API through the public rewrite and the services do not call each other server-side.
+- Before deploying, set Vercel environment variables for the database, auth, secrets, email, and photo providers. Set `WEB_ORIGIN` to the deployment's public origin so generated guest links and CORS use the deployed web app.
+
 ## 17 December 2026 — Product and implementation guide
 
 - Expanded the product guide with the current feature set, role access, architecture, source-code map, and data flows across the Next.js web app, Express API, shared schemas, MongoDB, Clerk, Gmail SMTP, and Cloudinary.
