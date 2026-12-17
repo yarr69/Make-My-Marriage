@@ -65,7 +65,8 @@ function SignedDashboard() {
       const uploaded = await response.json();
       if (!response.ok) throw new Error(uploaded?.error?.message ?? t("photoUploadFailed"));
       await api("/workspace/photo-submissions",{method:"POST",body:body({eventId:photoEventId||null,publicId:uploaded.public_id})},await token());
-      setPhotoMessage(t("photoUploadPending")); await load();
+      const photos = await api<{data:AnyRow[];page:{total:number}}>("/photo-submissions?status=pending&page=1&limit=30",{},await token());
+      setPhotoStatus("pending"); setPhotoPage(1); setRows(photos.data); setPhotoTotal(photos.page.total); setPhotoMessage(t("photoUploadPending"));
     } catch (e) { setError(e instanceof Error ? e.message : t("photoUploadFailed")); }
     finally { setPhotoUploading(false); event.target.value = ""; }
   }
